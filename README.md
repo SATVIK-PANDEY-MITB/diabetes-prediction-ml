@@ -1,11 +1,15 @@
+# Diabetes Prediction Model Optimization
 
 ## Project Overview
-This project focuses on building and optimizing machine learning models for diabetes prediction using the `diabetes.csv` dataset. The main goal was to achieve high accuracy by applying robust data preprocessing, exploring various classification algorithms, and fine-tuning their hyperparameters.
+This project focuses on building and optimizing machine learning models for diabetes prediction using the **Pima Indians Diabetes Database** (`diabetes.csv`). The main goal was to achieve high accuracy by applying robust data preprocessing, exploring various classification algorithms, and fine-tuning their hyperparameters.
+
+## Dataset
+The **Pima Indians Diabetes Database**, originally from the National Institute of Diabetes and Digestive and Kidney Diseases, contains diagnostic measurements for 768 female patients of Pima Indian heritage, aged 21 and above. It includes 8 medical predictor features (`Pregnancies`, `Glucose`, `BloodPressure`, `SkinThickness`, `Insulin`, `BMI`, `DiabetesPedigreeFunction`, `Age`) and a binary target variable, `Outcome` (1 = diabetic, 0 = non-diabetic).
 
 ## Methodology
 The analysis followed a comprehensive machine learning workflow:
 
-1. **Data Loading & Initial Exploration**: The `diabetes.csv` dataset was loaded into a pandas DataFrame. Initial exploration included checking the first/last rows, shape, data types, and descriptive statistics.
+1. **Data Loading & Initial Exploration**: The Pima Indians Diabetes dataset (`diabetes.csv`) was loaded into a pandas DataFrame. Initial exploration included checking the first/last rows, shape, data types, and descriptive statistics.
 2. **Data Preprocessing & Cleaning**:
    - **Missing Value Handling**: Zero values in 'Glucose', 'BloodPressure', 'SkinThickness', 'Insulin', and 'BMI' were identified as missing and replaced with `NaN`. These `NaN` values were then imputed using the median of their respective columns.
    - **Outlier Treatment**: Outliers in 'Pregnancies', 'BloodPressure', 'SkinThickness', 'Insulin', 'BMI', 'DiabetesPedigreeFunction', and 'Age' were handled using quantile-based clipping (initially 0.05–0.95, then refined to 0.21–0.80 for 'SkinThickness' and 'Insulin'). Box plots were used to visualize distributions and outlier handling.
