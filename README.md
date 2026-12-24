@@ -23,7 +23,7 @@ The dataset has 768 records, 8 numeric features and 1 binary target. 268 records
 | `DiabetesPedigreeFunction` | Family-history score | – |
 | `Age` | Age in years | – |
 
-**The data file is not included in this repository.** An identical copy of the file used here is available from [Plotly's public datasets repository](https://raw.githubusercontent.com/plotly/datasets/master/diabetes.csv).
+The data file is included as [`diabetes.csv`](diabetes.csv). It is identical to the copy in [Plotly's public datasets repository](https://raw.githubusercontent.com/plotly/datasets/master/diabetes.csv).
 
 ## Method
 
@@ -88,13 +88,7 @@ Useful next steps would be recall, precision, F1-score, ROC-AUC and confusion ma
    pip install notebook pandas numpy matplotlib seaborn "scikit-learn<1.12" xgboost lightgbm
    ```
 
-2. Download the dataset into the same folder as the notebook:
-
-   ```bash
-   curl -o diabetes.csv https://raw.githubusercontent.com/plotly/datasets/master/diabetes.csv
-   ```
-
-3. Start Jupyter and run all cells in order:
+2. Start Jupyter and run all cells in order:
 
    ```bash
    jupyter notebook Diabetes_Prediction_Analysis.ipynb
@@ -109,6 +103,7 @@ The saved outputs were produced with Python 3.13, pandas 3.1.2, NumPy 2.5.5, sci
 ```text
 Diabetes_Risk_Predictor/
 ├── Diabetes_Prediction_Analysis.ipynb   # Exploration, preprocessing, training and evaluation
+├── diabetes.csv                         # Dataset (768 records)
 └── README.md
 ```
 
