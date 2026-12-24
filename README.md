@@ -1,4 +1,4 @@
-# Diabetes Risk Predictor
+# Diabetes Prediction with Machine Learning
 
 A machine learning study that compares five classification algorithms for predicting diabetes from routine clinical measurements, using the Pima Indians Diabetes dataset. The full analysis is in [`Diabetes_Prediction_Analysis.ipynb`](Diabetes_Prediction_Analysis.ipynb).
 
@@ -83,8 +83,8 @@ Useful next steps would be recall, precision, F1-score, ROC-AUC and confusion ma
 1. Clone the repository and install the dependencies:
 
    ```bash
-   git clone https://github.com/SATVIK-PANDEY-MITB/Diabetes_Risk_Predictor.git
-   cd Diabetes_Risk_Predictor
+   git clone https://github.com/SATVIK-PANDEY-MITB/diabetes-prediction-ml.git
+   cd diabetes-prediction-ml
    pip install notebook pandas numpy matplotlib seaborn "scikit-learn<1.12" xgboost lightgbm
    ```
 
@@ -101,7 +101,7 @@ The saved outputs were produced with Python 3.13, pandas 3.1.2, NumPy 2.5.5, sci
 ## Repository structure
 
 ```text
-Diabetes_Risk_Predictor/
+diabetes-prediction-ml/
 ├── Diabetes_Prediction_Analysis.ipynb   # Exploration, preprocessing, training and evaluation
 ├── diabetes.csv                         # Dataset (768 records)
 └── README.md
