@@ -1,105 +1,121 @@
-# Diabetes Prediction Model Optimization
+# Diabetes Risk Predictor
 
-A machine learning project focused on predicting the risk of diabetes using clinical health indicators and comparing multiple classification algorithms with systematic optimization.
+A machine learning study that compares five classification algorithms for predicting diabetes from routine clinical measurements, using the Pima Indians Diabetes dataset. The full analysis is in [`Diabetes_Prediction_Analysis.ipynb`](Diabetes_Prediction_Analysis.ipynb).
 
-## 1. Project Goal
-The objective of this project was to build a reliable binary classification pipeline for predicting diabetes outcomes using the Pima Indians Diabetes dataset and to identify the model that yields the best predictive performance after careful preprocessing and hyperparameter tuning.
+> **Educational project only.** This is not a medical device and must not be used for diagnosis or treatment decisions.
 
-## 2. Dataset Overview
-The project uses the widely known Pima Indians Diabetes dataset, which contains:
+## Objective
 
-- 768 patient records
-- 8 clinical input features
-- 1 binary target variable: `Outcome`
-- Target encoding: `1 = diabetic`, `0 = non-diabetic`
+Predict the binary `Outcome` label (1 = diabetic, 0 = non-diabetic) from eight clinical features, and measure how much hyperparameter tuning changes the performance of common classifiers on a small tabular dataset.
 
-### Features
-- `Pregnancies`
-- `Glucose`
-- `BloodPressure`
-- `SkinThickness`
-- `Insulin`
-- `BMI`
-- `DiabetesPedigreeFunction`
-- `Age`
+## Dataset
 
-## 3. Data Preprocessing Pipeline
-To improve model quality, the notebook implements a structured cleaning workflow:
+The dataset has 768 records, 8 numeric features and 1 binary target. 268 records (34.9%) are labelled diabetic.
 
-1. Missing values were identified in medically invalid zero entries for:
-   - `Glucose`
-   - `BloodPressure`
-   - `SkinThickness`
-   - `Insulin`
-   - `BMI`
-2. These zero values were converted to `NaN` and then imputed using the median of each feature.
-3. Outliers were reduced using quantile clipping to prevent extreme values from distorting the model.
-4. The feature matrix was standardized using `StandardScaler` for algorithms sensitive to feature scale.
-5. The dataset was split into training and test sets to validate generalization performance.
+| Feature | Description | Zeros treated as missing |
+| --- | --- | ---: |
+| `Pregnancies` | Number of pregnancies | – |
+| `Glucose` | Plasma glucose concentration | 5 |
+| `BloodPressure` | Diastolic blood pressure | 35 |
+| `SkinThickness` | Triceps skinfold thickness | 227 |
+| `Insulin` | Serum insulin | 374 |
+| `BMI` | Body mass index | 11 |
+| `DiabetesPedigreeFunction` | Family-history score | – |
+| `Age` | Age in years | – |
 
-## 4. Modeling Strategy
-Multiple classification models were explored and evaluated:
+**The data file is not included in this repository.** An identical copy of the file used here is available from [Plotly's public datasets repository](https://raw.githubusercontent.com/plotly/datasets/master/diabetes.csv).
 
-- Gaussian Naive Bayes
-- Logistic Regression
-- Random Forest Classifier
-- XGBoost Classifier
-- LightGBM Classifier
+## Method
 
-Hyperparameter tuning was performed using `GridSearchCV` and `RandomizedSearchCV` where appropriate to improve model performance.
+1. **Exploration:** summary statistics, missing-value counts, box plots before and after clipping, and a class-balance chart.
+2. **Split:** 80/20 train-test split with `random_state=0`, not stratified (614 training and 154 test records).
+3. **Preprocessing**, with every value learned from training data only:
+   - Zeros in `Glucose`, `BloodPressure`, `SkinThickness`, `Insulin` and `BMI` are treated as missing and replaced with the median.
+   - All features except `Glucose` are clipped to their 5th–95th percentiles. `SkinThickness` and `Insulin` are then clipped again to their 21st–80th percentiles.
+   - Features are standardized with `StandardScaler`.
+4. **Tuning:** 5-fold cross-validation on the training set, scored on accuracy. Preprocessing is refit inside each fold.
 
-## 5. Performance Comparison
-The following results were observed on the test set:
+| Model | Search |
+| --- | --- |
+| Gaussian Naive Bayes | None |
+| Logistic Regression | None |
+| Random Forest | `GridSearchCV` (216 combinations) |
+| XGBoost | `GridSearchCV` (243 combinations) and `RandomizedSearchCV` (100 samples) |
+| LightGBM | `GridSearchCV` (729 combinations) |
 
-| Model | Accuracy |
-| --- | ---: |
-| Gaussian Naive Bayes | 0.7857 (78.57%) |
-| Logistic Regression | 0.7857 (78.57%) |
-| Random Forest | 0.8117 (81.17%) |
-| LightGBM (tuned) | 0.7987 (79.87%) |
-| XGBoost (tuned) | 0.8312 (83.12%) |
+## Results
 
-### Best Model
-The strongest performing model was the tuned XGBoost classifier.
+| Model | Cross-validation accuracy | Test accuracy |
+| --- | ---: | ---: |
+| Always predict non-diabetic (reference) | – | 69.5% |
+| Gaussian Naive Bayes | – | 77.9% |
+| Logistic Regression | – | 78.6% |
+| Random Forest, default | – | 79.9% |
+| Random Forest, grid search | **77.0%** | 85.1% |
+| XGBoost, default | – | 77.9% |
+| XGBoost, grid search | **77.0%** | 82.5% |
+| XGBoost, randomized search | 76.5% | 81.2% |
+| LightGBM, default | – | 79.9% |
+| LightGBM, grid search | 76.5% | 80.5% |
 
-- Best test accuracy: 83.12%
-- Hyperparameter tuning method: `GridSearchCV`
-- Key parameters:
-  - `colsample_bytree = 1.0`
-  - `learning_rate = 0.1`
-  - `max_depth = 5`
-  - `n_estimators = 50`
-  - `subsample = 0.9`
+A dash means the notebook does not compute that value.
 
-This indicates a measurable improvement over the baseline and demonstrates the value of data cleaning, scaling, and model optimization.
+### Key findings
 
-## 6. Technical Stack
-The project is built using the Python data science stack:
+- **The tuned models are effectively tied.** Their cross-validation accuracies all fall between 76.5% and 77.0%, so the results do not support naming one clear winner.
+- **Tuned Random Forest had the highest test accuracy (85.1%), but this is probably optimistic.** It is well above the same model's cross-validation accuracy, and one test record is worth about 0.65 percentage points.
+- **Simple models are competitive.** Logistic Regression (78.6%) scored slightly above default XGBoost (77.9%) and close to default Random Forest and LightGBM (both 79.9%).
+- **Scaling did not change Gaussian Naive Bayes.** Its test accuracy was the same with and without standardization.
 
-- `pandas` for data handling
-- `numpy` for numerical operations
-- `matplotlib` and `seaborn` for visualization
-- `scikit-learn` for preprocessing, modeling, and evaluation
-- `xgboost` and `lightgbm` for gradient boosting models
+## Limitations
 
-## 7. Environment Requirements
-```bash
-pip install pandas numpy matplotlib seaborn scikit-learn xgboost lightgbm
+- The test set has only 154 records and comes from a single split, so small differences between models are not meaningful.
+- Every model was scored on the same test set. Picking a model by its test accuracy would give an over-optimistic estimate.
+- Accuracy is the only metric reported. It does not show how many diabetic cases are missed, which matters on imbalanced medical data.
+- Nearly half of the `Insulin` values are missing, so that feature consists largely of imputed medians.
+- The clipping percentiles were chosen while exploring the full dataset.
+- The dataset describes a narrow population (women of Pima heritage aged 21 and over), and the models have not been validated on any other data.
+
+Useful next steps would be recall, precision, F1-score, ROC-AUC and confusion matrices, along with repeated or nested cross-validation.
+
+## Running the notebook
+
+1. Clone the repository and install the dependencies:
+
+   ```bash
+   git clone https://github.com/SATVIK-PANDEY-MITB/Diabetes_Risk_Predictor.git
+   cd Diabetes_Risk_Predictor
+   pip install notebook pandas numpy matplotlib seaborn "scikit-learn<1.12" xgboost lightgbm
+   ```
+
+2. Download the dataset into the same folder as the notebook:
+
+   ```bash
+   curl -o diabetes.csv https://raw.githubusercontent.com/plotly/datasets/master/diabetes.csv
+   ```
+
+3. Start Jupyter and run all cells in order:
+
+   ```bash
+   jupyter notebook Diabetes_Prediction_Analysis.ipynb
+   ```
+
+In Google Colab, upload `diabetes.csv` to the session's default folder (`/content`) and run all cells.
+
+The saved outputs were produced with Python 3.13, pandas 3.1.2, NumPy 2.5.5, scikit-learn 1.10.0, XGBoost 3.5.0 and LightGBM 4.7.0. Other versions or hardware can shift the scores slightly. The `scikit-learn<1.12` limit is there because the notebook's Logistic Regression uses the `liblinear` solver, which scikit-learn has deprecated and plans to remove in 1.12.
+
+## Repository structure
+
+```text
+Diabetes_Risk_Predictor/
+├── Diabetes_Prediction_Analysis.ipynb   # Exploration, preprocessing, training and evaluation
+└── README.md
 ```
 
-## 8. Usage
-1. Ensure the dataset file (`diabetes.csv`) is in the project directory.
-2. Open the notebook: `Diabetes_Prediction_Analysis.ipynb`
-3. Run all cells sequentially in Jupyter Notebook or Google Colab.
+## Author
 
-## 9. Key Insights
-- Feature scaling materially improved performance for algorithms sensitive to scale.
-- Tree-based ensembles consistently outperformed linear and probabilistic baselines.
-- XGBoost showed the strongest overall accuracy after tuning.
-- The dataset is imbalanced, so accuracy should be interpreted alongside additional classification metrics such as precision, recall, and F1-score for a more complete evaluation.
+**Satvik Pandey** – [GitHub](https://github.com/SATVIK-PANDEY-MITB)
 
-## 10. Conclusion
-This project demonstrates a practical end-to-end machine learning workflow for healthcare prediction: preprocessing, feature standardization, model comparison, and hyperparameter optimization. The tuned XGBoost model delivered the highest performance with 83.12% test accuracy, making it the best-performing model in this study.
+## Disclaimer
 
-## 11. Disclaimer
-This project is intended for educational and research purposes. It is not a clinical decision support system and should not be used for real medical diagnosis without appropriate validation and domain oversight.
+This project is for education and research only. It has not been clinically validated and is not intended for medical diagnosis, screening or treatment. Consult a qualified healthcare professional about any health concern.
