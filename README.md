@@ -104,8 +104,13 @@ The saved outputs were produced with Python 3.13, pandas 3.1.2, NumPy 2.5.5, sci
 diabetes-prediction-ml/
 ├── Diabetes_Prediction_Analysis.ipynb   # Exploration, preprocessing, training and evaluation
 ├── diabetes.csv                         # Dataset (768 records)
+├── LICENSE                              # MIT License
 └── README.md
 ```
+
+## License
+
+The notebook and documentation are available under the [MIT License](LICENSE). The license does not cover `diabetes.csv`, which comes from a third-party source.
 
 ## Author
 
